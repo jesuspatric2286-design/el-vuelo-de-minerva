@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Vuelo de Minerva - Simulador de Diálogos UAG-ASU</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --uag-guinda: #8A1538;
+            --uag-oro: #CBB26A;
+            --uag-oro-dark: #b09754;
+            --bg-light: #f8f9fa;
+            --dark-text: #2d3748;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--dark-text);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Header & Branding */
+        header {
+            background-color: var(--uag-guinda);
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 5px solid var(--uag-oro);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .branding-container {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo-placeholder {
+            /* Placeholder para el logotipo */
+            width: 150px; /* Ajusta según el tamaño de tu imagen */
+            height: auto;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .logo-placeholder img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .titles-container {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+            color: var(--uag-oro); /* Título principal en oro */
+        }
+
+        header p.slogan {
+            font-style: italic;
+            color: white; /* Eslogan en blanco */
+            font-size: 1.1rem;
+            font-weight: 300;
+            max-width: 500px;
+        }
+
+        /* Main Layout */
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 20px auto;
+            padding: 0 20px;
+            flex: 1;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                padding: 0 10px;
+            }
+            header {
+                flex-direction: column;
+                text-align: center;
+                padding: 20px;
+            }
+            .branding-container {
+                flex-direction: column;
+                gap: 10px;
+                margin-bottom: 15px;
+            }
+            .titles-container {
+                align-items: center;
+            }
+        }
+
+        /* Sidebar & Subject Tabs */
+        .sidebar {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border-top: 4px solid var(--uag-guinda);
+        }
+
+        .sidebar h3 {
+            margin-bottom: 15px;
+            color: var(--uag-guinda);
+            font-size: 1.1rem;
+            text-transform: uppercase;
+        }
+
+        .subject-btn {
+            display: width 100%;
+            width: 100%;
+            background: none;
+            border: 1px solid #e2e8f0;
+            padding: 12px 15px;
+            text-align: left;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--dark-text);
+            transition: all 0.3s ease;
+        }
+
+        .subject-btn:hover, .subject-btn.active {
+            background-color: var(--uag-guinda);
+            color: white;
+            border-color: var(--uag-guinda);
+        }
+
+        .philosopher-list {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .philo-btn {
+            background: #f1f5f9;
+            border: none;
+            padding: 10px 12px;
+            text-align: left;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .philo-btn:hover, .philo-btn.active {
+            background-color: var(--uag-oro);
+            color: var(--uag-guinda);
+            font-weight: bold;
+        }
+
+        /* Chat Area */
+        .chat-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+            border-top: 4px solid var(--uag-oro);
+        }
+
+        .chat-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e2e8f0;
+            background: #fafafa;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #f7fafc;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 75%;
+            padding: 12px 16px;
+            border-radius: 8px;
+            line-height: 1.5;
+        }
+
+        .message.system {
+            background-color: #edf2f7;
+            align-self: center;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #4a5568;
+            max-width: 90%;
+        }
+
+        .message.user {
+            background-color: var(--uag-guinda);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+
+        .message.bot {
+            background-color: white;
+            border: 1px solid #e2e8f0;
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+        }
+
+        .chat-input-area {
+            padding: 15px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            outline: none;
+            font-size: 1rem;
+        }
+
+        .chat-input-area input:focus {
+            border-color: var(--uag-guinda);
+        }
+
+        .send-btn {
+            background-color: var(--uag-guinda);
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .send-btn:hover {
+            background-color: #6a102b;
+        }
+
+        /* Footer */
+        footer {
+            background-color: #2d3748;
+            color: #a0aec0;
+            text-align: center;
+            padding: 15px;
+            font-size: 0.85rem;
+            margin-top: auto;
+            border-top: 3px solid var(--uag-oro);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="branding-container">
+            <div class="logo-placeholder">
+                <img src="image_0.png" alt="Logotipo UAG-ASU Co-Branding">
+            </div>
+            <div class="titles-container">
+                <h1>El Vuelo de Minerva</h1>
+                <p class="slogan">Razonar la ciencia, entender al humano, guiar el actuar.</p>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="sidebar">
+            <h3>Materias</h3>
+            <button class="subject-btn active" onclick="switchSubject('logica')">Lógica</button>
+            <button class="subject-btn" onclick="switchSubject('antropologia')">Antropología Filosófica</button>
+            <button class="subject-btn" onclick="switchSubject('etica')">Ética Profesional</button>
+
+            <h3 style="margin-top: 25px;">Expertos / Filósofos</h3>
+            <div class="philosopher-list" id="philosopher-container">
+                </div>
+        </div>
+
+        <div class="chat-card">
+            <div class="chat-header">
+                <h2 id="chat-title">Selecciona un filósofo para comenzar</h2>
+                <p id="chat-subtitle" style="font-size: 0.9rem; color: #718096;"></p>
+            </div>
+            <div class="chat-messages" id="chat-box">
+                <div class="message system">
+                    Bienvenido a "El Vuelo de Minerva". Por favor, selecciona una materia y un pensador en el menú de la izquierda para iniciar la simulación de pensamiento crítico aplicado en colaboración con UAG y ASU.
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="user-input" placeholder="Escribe tu argumento o pregunta aquí..." disabled onkeypress="handleKeyPress(event)">
+                <button class="send-btn" id="send-btn" disabled onclick="sendMessage()">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 El Vuelo de Minerva | Pensamiento Crítico y Práctico Aplicado al Aula</p>
+        <p style="margin-top: 5px; color: var(--uag-oro);">Propietario del Sistema: <strong>Mtro. Jesús Patric Chablé Olán</strong></p>
+    </footer>
+
+    <script>
+        // Base de datos de expertos estructurada por materia
+        const dataSistemas = {
+            logica: {
+                title: "Lógica",
+                philosophers: [
+                    { name: "Aristóteles", desc: "Padre de la lógica clásica y el silogismo.", welcome: "Saludos, estudiante. Analicemos la estructura de tus argumentos. ¿Qué premisa deseas someter al examen del silogismo hoy?" },
+                    { name: "Platón", desc: "Creador de la dialéctica.", welcome: "El conocimiento no es otra cosa que reminiscencia. Permíteme cuestionar tus verdades aparentes a través del diálogo." },
+                    { name: "Noam Chomsky", desc: "Experto en lingüística y lógica del lenguaje.", welcome: "Hola. Analicemos cómo las estructuras sintácticas y el lenguaje determinan nuestro pensamiento crítico frente al sistema." }
+                ]
+            },
+            antropologia: {
+                title: "Antropología Filosófica",
+                philosophers: [
+                    { name: "Sócrates", desc: "Buscador de la verdad sobre el alma humana.", welcome: "Conócete a ti mismo. No puedo enseñarte nada, solo puedo hacerte pensar. ¿Qué es para ti el ser humano?" },
+                    { name: "San Agustín", desc: "Filósofo de la introspección y el alma.", welcome: "En el interior del hombre habita la verdad. Conversemos sobre la inquietud del corazón humano y la trascendencia." },
+                    { name: "Santo Tomás de Aquino", desc: "Sintetizador de la razón y la fe.", welcome: "La fe presupone la razón natural. Examinemos la naturaleza humana a la luz del intelecto y el fin último del hombre." }
+                ]
+            },
+            etica: {
+                title: "Ética Profesional",
+                philosophers: [
+                    { name: "Descartes", desc: "Iniciador del método y la moral provisional.", welcome: "Para guiar adecuadamente el actuar, es preciso dudar de todo aquello que no sea claro y distinto. ¿Cuál es el dilema moral de tu profesión?" },
+                    { name: "Nicolás Maquiavelo", desc: "Analista del pragmatismo político y la acción.", welcome: "El fin justifica los medios en la esfera del poder, ¿o acaso crees que la moral privada puede regir la esfera pública profesional?" },
+                    { name: "Hannah Arendt", desc: "Teórica de la acción política y la banalidad del mal.", welcome: "Pensar lo que estamos haciendo es el primer deber de la ética. ¿Cómo evitas perder tu responsabilidad crítica en el sistema automatizado moderno?" },
+                    { name: "Jürgen Habermas", desc: "Defensor de la ética discursiva.", welcome: "La validez de una norma moral solo se da mediante el consenso y la acción comunicativa libre de dominio. Expón tu argumento." }
+                ]
+            }
+        };
+
+        let currentSubject = 'logica';
+        let currentPhilosopher = null;
+
+        // Cambiar de materia
+        function switchSubject(subjectKey) {
+            currentSubject = subjectKey;
+            
+            // Actualizar botones de materia
+            document.querySelectorAll('.subject-btn').forEach(btn => btn.classList.remove('active'));
+            if (event) event.target.classList.add('active');
+            
+            // Renderizar lista de filósofos
+            renderPhilosophers();
+            
+            // Resetear chat instructivo
+            resetChat();
+        }
+
+        // Renderizar botones de filósofos según materia seleccionada
+        function renderPhilosophers() {
+            const container = document.getElementById('philosopher-container');
+            container.innerHTML = '';
+            
+            dataSistemas[currentSubject].philosophers.forEach(philo => {
+                const btn = document.createElement('button');
+                btn.className = 'philo-btn';
+                btn.innerText = philo.name;
+                btn.onclick = () => selectPhilosopher(philo, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        // Seleccionar filósofo para chatear
+        function selectPhilosopher(philo, element) {
+            currentPhilosopher = philo;
+            
+            // Estilo activo
+            document.querySelectorAll('.philo-btn').forEach(btn => btn.classList.remove('active'));
+            element.classList.add('active');
+            
+            // Configurar cabecera de chat
+            document.getElementById('chat-title').innerText = philo.name;
+            document.getElementById('chat-subtitle').innerText = `${dataSistemas[currentSubject].title} | ${philo.desc}`;
+            
+            // Habilitar inputs
+            document.getElementById('user-input').disabled = false;
+            document.getElementById('send-btn').disabled = false;
+            
+            // Mensaje de bienvenida del filósofo
+            const chatBox = document.getElementById('chat-box');
+            chatBox.innerHTML = `<div class="message bot"><strong>${philo.name}:</strong> ${philo.welcome}</div>`;
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function resetChat() {
+            currentPhilosopher = null;
+            document.getElementById('chat-title').innerText = "Selecciona un filósofo para comenzar";
+            document.getElementById('chat-subtitle').innerText = "";
+            document.getElementById('user-input').disabled = true;
+            document.getElementById('send-btn').disabled = true;
+            document.getElementById('user-input').value = "";
+            document.getElementById('chat-box').innerHTML = `
+                <div class="message system">
+                    Has cambiado de área académica. Selecciona un pensador para iniciar un nuevo diálogo de pensamiento crítico.
+                </div>`;
+        }
+
+        // Enviar mensaje
+        function sendMessage() {
+            const input = document.getElementById('user-input');
+            const messageText = input.value.trim();
+            if (!messageText) return;
+
+            const chatBox = document.getElementById('chat-box');
+
+            // Renderizar mensaje del alumno
+            const userDiv = document.createElement('div');
+            userDiv.className = 'message user';
+            userDiv.innerText = messageText;
+            chatBox.appendChild(userDiv);
+            
+            input.value = "";
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            // Simulación de respuesta de la IA (Front-end simulado interactivo)
+            // NOTA: Para producción real con IA, aquí se haría un fetch() a la API de OpenAI/Gemini
+            setTimeout(() => {
+                const botDiv = document.createElement('div');
+                botDiv.className = 'message bot';
+                botDiv.innerHTML = `<strong>${currentPhilosopher.name}:</strong> He analizado tu argumento bajo el enfoque de la materia <em>${dataSistemas[currentSubject].title}</em>. Tu planteamiento nos invita a profundizar, sin embargo, ¿has considerado las implicaciones lógicas o éticas contrarias a lo que afirmas? Continuemos el debate.`;
+                chatBox.appendChild(botDiv);
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }, 1000);
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Inicialización por defecto
+        renderPhilosophers();
+    </script>
+</body>
+</html>
